@@ -1,5 +1,105 @@
-<!doctype html>
-<html lang="vi">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BHH Web Deploy · Ví dụ</title><link rel="stylesheet" href="./style.css"></head>
-<body><main><p class="badge">BHH LABS · VÍ DỤ HỌC TẬP</p><h1>Website đầu tiên của bạn.</h1><p>HTML, CSS, JavaScript và JSON được tách thành bốn tệp. Không cần VPS để chạy ví dụ tĩnh.</p><section aria-labelledby="message-title"><h2 id="message-title">Thông báo</h2><p id="message" role="status">Đang tải…</p><button id="reload">Tải lại</button></section><p><a href="https://github.com/BHHLabs/bhh-web-deploy-guide">Đọc hướng dẫn triển khai</a></p></main><script src="./app.js" defer></script></body>
-</html>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eaf4ef"><title>BHH Web Deploy Guide · Hướng dẫn triển khai web</title><meta name="description" content="Hướng dẫn tiếng Việt từ GitHub Pages, Cloudflare Workers, D1 đến tên miền, HTTPS, token và kiểm thử."><link rel="stylesheet" href="./guide.css"><script src="./guide.js" defer></script></head><body><a class="skip" href="#noi-dung">Đến nội dung chính</a>
+<header class="topbar"><div class="shell top"><a href="#top" class="brand" aria-label="BHH Web Deploy Guide"><span class="logo">BHH</span><span><strong>Web Deploy Guide</strong><small>BHH Labs · Việt Nam</small></span></a><nav aria-label="Liên kết"><a href="https://bhh.io.vn/">Profile</a><a class="github" href="https://github.com/BHHLabs/bhh-web-deploy-guide">GitHub ↗</a></nav></div></header>
+<main class="shell" id="top"><section class="hero"><div><p class="eyebrow"><span></span> HƯỚNG DẪN THỰC HÀNH · MIỄN PHÍ</p><h1>Từ mã nguồn đến website <em>có HTTPS.</em></h1><p class="lead">Tập trung từng bước: xuất bản một web tĩnh, gắn tên miền, tạo API và admin, rồi kiểm tra trước khi chia sẻ.</p><div class="actions"><a class="primary" href="#bai-1">Bắt đầu bài 1 →</a><a class="secondary" href="#bai-3">Tạo trang admin</a></div><p class="meta">Bùi Hữu Hùng · BHH Labs · 31/12/2026</p></div><div class="diagram" aria-label="Mô hình triển khai mẫu"><div class="flow-node"><span class="flow-icon">01</span><div><strong>GitHub Pages</strong><small>HTML · CSS · JavaScript</small></div><span>WEB</span></div><div class="flow-line"></div><div class="flow-node teal"><span class="flow-icon">02</span><div><strong>Cloudflare Worker</strong><small>API · Admin · Secret</small></div><span>API</span></div><div class="flow-line"></div><div class="flow-node"><span class="flow-icon">03</span><div><strong>D1 Database</strong><small>Dữ liệu lưu chung</small></div><span>SQL</span></div><p>Không cần VPS khi dùng đúng phạm vi và hạn mức miễn phí.</p></div></section>
+<section class="quick-grid" aria-label="Chọn luồng học"><a href="#bai-1"><span>01</span><strong>Chỉ cần website?</strong><small>Pages + tên miền</small></a><a href="#bai-3"><span>02</span><strong>Cần admin & database?</strong><small>Worker + D1</small></a><a href="#bai-5"><span>03</span><strong>Website đang lỗi?</strong><small>Checklist xử lý</small></a></section>
+<section class="layout" id="noi-dung"><aside class="chapter-nav"><p class="eyebrow">LỘ TRÌNH 5 BÀI</p><nav aria-label="Bài hướng dẫn"><a href="#bai-1" data-chapter-link="1"><span class="chapter-num">01</span><span><strong>Website tĩnh</strong><small>Tạo repo và GitHub Pages</small></span><span aria-hidden="true">›</span></a><a href="#bai-2" data-chapter-link="2"><span class="chapter-num">02</span><span><strong>Tên miền & HTTPS</strong><small>Gắn domain và chứng chỉ</small></span><span aria-hidden="true">›</span></a><a href="#bai-3" data-chapter-link="3"><span class="chapter-num">03</span><span><strong>Worker & D1</strong><small>Xây API và trang quản trị</small></span><span aria-hidden="true">›</span></a><a href="#bai-4" data-chapter-link="4"><span class="chapter-num">04</span><span><strong>Bảo mật & token</strong><small>Đặt secret và cập nhật GitHub</small></span><span aria-hidden="true">›</span></a><a href="#bai-5" data-chapter-link="5"><span class="chapter-num">05</span><span><strong>Kiểm thử</strong><small>Rà soát và xử lý lỗi</small></span><span aria-hidden="true">›</span></a></nav><div class="note"><strong>Miễn phí có giới hạn</strong><p>Chọn Free nếu đủ nhu cầu. Tên miền tự mua có thể tốn phí; Pages không dành cho giao dịch thương mại trái điều khoản.</p></div></aside><div class="content"><article class="chapter" id="bai-1" data-chapter="1"><header class="chapter-heading"><div class="kicker">BÀI 01 / 05 <span>10–20 phút</span></div><h2>Tạo repo và GitHub Pages</h2><p>Khởi động từ một website tĩnh, kiểm tra local rồi xuất bản.</p></header><h3>Chuẩn bị</h3>
+<p>Tạo tài khoản GitHub. Chọn một repo công khai mới, ví dụ <code>my-web-demo</code>. Đặt tên tệp chính là <code>index.html</code>. Tách CSS, JavaScript và dữ liệu JSON thành tệp riêng để dễ sửa. Ví dụ hoàn chỉnh nằm ở <a href="demo.html">demo.html</a> (đổi tên thành index.html trong dự án riêng), style.css, app.js và message.json.</p>
+<h3>Tạo và kiểm tra</h3>
+<ol>
+<li>Mở GitHub → New repository; đặt tên riêng, chọn Public nếu muốn công khai.</li>
+<li>Tạo hoặc tải các tệp <code>index.html</code>, <code>style.css</code>, <code>app.js</code>, <code>message.json</code>.</li>
+<li>Để tránh lỗi đường dẫn trên website dự án, dùng <code>./style.css</code>, <code>./app.js</code> và <code>./message.json</code> thay cho đường dẫn tuyệt đối <code>/style.css</code>.</li>
+<li>Nếu các tệp nằm ở gốc main, vào <strong>Settings → Pages → Build and deployment</strong>, chọn xuất bản từ nhánh main và thư mục gốc. Với bộ mẫu này, chọn main và thư mục gốc <code>/ (root)</code>.</li>
+<li>Theo dõi Actions đến khi deployment thành công. Mở URL Pages mà GitHub hiển thị.</li>
+</ol>
+<p>Website dự án thường có dạng <code>https://OWNER.github.io/REPO/</code>. Trang profile có thể dùng repo <code>OWNER.github.io</code>. Không đặt tên miền ở hai repo khác nhau cùng lúc.</p>
+<h3>Cập nhật</h3>
+<p>Sửa tệp, commit rồi đợi Pages triển khai. Kiểm tra bản mới thực sự xuất hiện; khi CSS hoặc JS thay đổi có thể thêm phiên bản query <code>?v=2</code> nhất quán với các tham chiếu.</p>
+<h3>Lưu ý</h3>
+<ul>
+<li>Pages là website công khai, kể cả một số gói cho phép lấy nguồn từ repo riêng tư. Không đưa tệp chứa bí mật vào thư mục phát hành.</li>
+<li>Không chạy PHP, Node server hay MySQL tại GitHub Pages. Dùng backend phù hợp nếu cần đăng nhập hoặc ghi dữ liệu.</li>
+<li>Không xem thay đổi đã hoàn thành khi chỉ có commit; cần kiểm tra deployment và URL.</li>
+</ul>
+<p>Nguồn: <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="noopener noreferrer">Tạo Pages</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">Chọn nguồn xuất bản</a>.</p><div class="code-box"><div><span>Chạy website trên máy</span><button type="button" class="copy-command">Sao chép</button></div><pre><code>python -m http.server 8000</code></pre></div><p><a class="primary" href="./demo.html">Mở ví dụ website tĩnh ↗</a></p><div class="chapter-footer"><span></span><a class="primary" href="#bai-2">Bài tiếp theo →</a></div></article><article class="chapter" id="bai-2" data-chapter="2"><header class="chapter-heading"><div class="kicker">BÀI 02 / 05 <span>10–30 phút + đợi DNS</span></div><h2>Gắn domain và chứng chỉ</h2><p>Chỉ đổi bản ghi đúng website, không đụng đến email hay máy chủ khác.</p></header><p>Mẫu dùng <code>example.com</code> (tên minh họa). Không thay đổi DNS sản xuất khi chưa biết bản ghi nào đang chạy mail hoặc dịch vụ khác.</p>
+<h3>Tên miền phụ cho Pages</h3>
+<ol>
+<li>Xác minh quyền tên miền trong GitHub theo hướng dẫn chính thức để giảm nguy cơ domain takeover.</li>
+<li>Trong repo đã triển khai Pages, <strong>Settings → Pages → Custom domain</strong> nhập <code>docs.example.com</code>.</li>
+<li>Trên Cloudflare DNS của tên miền, thêm CNAME:</li>
+</ol>
+<div class="table-scroll"><table><thead><tr><th>Type</th><th>Name</th><th>Target</th><th>Proxy</th></tr></thead><tbody><tr><td>CNAME</td><td>docs</td><td>OWNER.github.io</td><td>DNS only</td></tr></tbody></table></div>
+<p>Không thêm đường dẫn <code>/REPO/</code> vào target. Với tên miền gốc, tham khảo cấu hình apex A/AAAA hoặc ALIAS/ANAME của GitHub và Cloudflare; kiểm tra bản ghi xung đột trước khi sửa. Không dùng DNS wildcard.</p>
+<ol>
+<li>Đợi DNS được GitHub kiểm tra và chứng chỉ được cấp. Bật <strong>Enforce HTTPS</strong> khi có thể.</li>
+<li>Mở <code>https://docs.example.com/</code>. Kiểm tra các ảnh, CSS, JS đều tải HTTPS.</li>
+</ol>
+<h3>Tên miền Worker</h3>
+<p>Worker có địa chỉ <code>https://TEN-WORKER.TEN-TAI-KHOAN.workers.dev</code>. Khi có domain riêng, vào Worker → Domains và thêm Custom Domain nếu cần. Không dùng chung hostname đang gắn Pages. Ví dụ Pages ở <code>docs.example.com</code>, Worker ở <code>api.example.com</code>.</p>
+<h3>Xử lý lỗi</h3>
+<ul>
+<li>DNS chưa trỏ đúng: kiểm tra CNAME, A/AAAA xung đột và đúng tên repo.</li>
+<li>HTTPS chưa được: chờ cấp phát, để DNS only trong giai đoạn xác minh Pages, tránh chỉnh nhiều cấu hình cùng lúc.</li>
+<li>Không xóa MX, TXT, SPF/DKIM hoặc DNS dịch vụ khác chỉ để gắn website.</li>
+<li>Không dùng SSL Flexible để che lỗi kết nối origin.</li>
+</ul>
+<p>Nguồn: <a href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">GitHub Pages custom domain</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https" target="_blank" rel="noopener noreferrer">HTTPS</a>.</p><div class="chapter-footer"><a class="secondary" href="#bai-1">← Bài trước</a><a class="primary" href="#bai-3">Bài tiếp theo →</a></div></article><article class="chapter" id="bai-3" data-chapter="3"><header class="chapter-heading"><div class="kicker">BÀI 03 / 05 <span>20–40 phút</span></div><h2>Xây API và trang quản trị</h2><p>Tạo Worker mới, database riêng và admin chỉ ghi khi đúng secret.</p></header><p>Tạo dự án mới thay vì can thiệp vào Worker đang phục vụ dự án khác. Dùng gói Free nếu phù hợp hạn mức, không bật gói trả phí tự động.</p>
+<h3>A. Tạo Worker</h3>
+<ol>
+<li>Vào <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare Dashboard</a>, mở Workers &amp; Pages.</li>
+<li>Chọn Create application. Chọn Worker đơn giản hoặc kết nối GitHub để triển khai từ repo.</li>
+<li>Đặt tên riêng, ví dụ <code>my-web-admin</code>. Nếu kết nối GitHub, tên Worker phải trùng tên trong cấu hình Wrangler, chọn đúng thư mục chứa mã nguồn. Nếu kết nối Git cho dự án riêng, cần đưa cấu hình Wrangler không chứa bí mật vào repo của dự án; kho mẫu này giữ cấu hình triển khai ở máy.</li>
+<li>Với ví dụ này, có thể tạo Worker cơ bản rồi mở trình sửa mã và thay mã bằng <a href="worker.mjs">worker.mjs</a>. Triển khai, mở <code>/health</code> trên URL workers.dev. Kết quả phải là JSON <code>{&quot;ok&quot;:true}</code>.</li>
+</ol>
+<h3>B. Tạo D1 (nếu cần lưu dữ liệu)</h3>
+<ol>
+<li>Vào phần D1 SQL database, tạo database mới cho dự án, ví dụ <code>my-web-db</code>.</li>
+<li>Mở database → Console, chạy <a href="schema.sql">schema.sql</a>. Script có thể chạy lại; không xóa dữ liệu đã có.</li>
+<li>Quay lại Worker → Bindings → Add binding → D1 database. Đặt tên binding <strong>DB</strong>, chọn đúng database. Triển khai bản cấu hình.</li>
+<li>Mở <code>/api/message</code> trên URL Worker: có JSON chứa nội dung mẫu. Nếu chưa gắn D1, API trả 503.</li>
+</ol>
+<p>CLI (tùy chọn): tham khảo <code>npx wrangler d1 create</code> và cấu hình như <a href="wrangler.example.jsonc">wrangler.example.jsonc</a>. Ở thư mục gốc, sao chép <code>wrangler.example.jsonc</code> thành <code>wrangler.jsonc</code>, thay database ID và tên Worker thật của dự án; không dùng ID ví dụ để deploy. Chạy <code>npx wrangler d1 execute my-web-db --local --file=schema.sql</code>; chỉ dùng <code>--remote</code> sau khi xác nhận đang ở database mới đúng mục đích.</p>
+<h3>C. Trang admin</h3>
+<p>Trong Worker → Settings → Variables and Secrets, chọn Add và kiểu <strong>Secret</strong>. Đặt tên <code>ADMIN_TOKEN</code>, tự sinh chuỗi ngẫu nhiên mạnh ít nhất 32 ký tự. Không có token mặc định trong ví dụ. Không nhập token vào GitHub, Pages hoặc gửi chat. Deploy cấu hình.</p>
+<ul>
+<li>Mở Worker <code>/admin</code>. Đây là trang nhập token thủ công, không lưu token trên thiết bị; chỉ nội dung công khai có thể đọc không cần token.</li>
+<li>Nhập thông báo mới và token, lưu. Worker kiểm tra token phía máy chủ, kiểu dữ liệu và độ dài, rồi ghi D1.</li>
+<li>Kiểm tra <code>/api/message</code> hiển thị giá trị mới. Nếu ghép với website tĩnh, đổi <code>apiUrl</code> trong <a href="app.js">app.js</a> sang endpoint HTTPS đó. Token không bao giờ xuất hiện trong website tĩnh.</li>
+<li>GET đọc nội dung công khai; PUT ghi yêu cầu token. Endpoint không cấp CORS ghi từ website khác. Dùng secret riêng của từng dự án.</li>
+</ul>
+<p>Đây là mẫu học tập nhỏ, không phải hệ thống tài khoản nhiều người/dịch vụ thanh toán. Khi đưa vào hoạt động thực tế, bổ sung kiểm soát truy cập, giới hạn yêu cầu, nhật ký nghiệp vụ, quy trình thay token, sao lưu và kiểm thử lỗi. Không dùng dữ liệu nhạy cảm để thử.</p>
+<p>Nguồn: <a href="https://developers.cloudflare.com/workers/get-started/dashboard/" target="_blank" rel="noopener noreferrer">Tạo Worker với Dashboard</a> · <a href="https://developers.cloudflare.com/d1/get-started/" target="_blank" rel="noopener noreferrer">D1</a> · <a href="https://developers.cloudflare.com/workers/configuration/secrets/" target="_blank" rel="noopener noreferrer">Secret</a> · <a href="https://developers.cloudflare.com/workers/platform/limits/" target="_blank" rel="noopener noreferrer">Giới hạn</a>.</p><div class="code-box"><div><span>Chạy kiểm thử mã mẫu</span><button class="copy-command" type="button">Sao chép</button></div><pre><code>node --test worker.test.mjs</code></pre></div><div class="callout"><strong>Ví dụ có sẵn</strong><p><a href="./worker.mjs" download>Tải Worker JavaScript</a> · <a href="./schema.sql" download>Tải SQL mẫu</a> · <a href="./wrangler.example.jsonc" download>File cấu hình mẫu</a></p></div><div class="chapter-footer"><a class="secondary" href="#bai-2">← Bài trước</a><a class="primary" href="#bai-4">Bài tiếp theo →</a></div></article><article class="chapter" id="bai-4" data-chapter="4"><header class="chapter-heading"><div class="kicker">BÀI 04 / 05 <span>10–20 phút</span></div><h2>Đặt secret và cập nhật GitHub</h2><p>Giới hạn quyền cho đúng repo. Không bao giờ đặt token vào frontend.</p></header><p>Có hai cách lưu nội dung website: D1 qua API (sửa ngay, không cần Pages triển khai lại), hoặc cập nhật tệp JSON trên GitHub rồi chờ Pages triển khai. Ví dụ trong repo này dùng D1; dưới đây là cách thiết lập GitHub cho dự án cần ghi JSON, không phải tính năng đã tích hợp trong Worker mẫu.</p>
+<h3>Nếu admin cần sửa một tệp JSON GitHub</h3>
+<ol>
+<li>GitHub → ảnh đại diện → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</li>
+<li>Chọn Resource owner đúng tài khoản; chỉ cấp quyền cho <strong>repo dự án mới</strong>.</li>
+<li>Repository permissions: <strong>Contents: Read and write</strong> khi cần tạo/sửa tệp thông thường. Không cấp quyền Actions, Administration hoặc quyền ghi workflow nếu nghiệp vụ không cần.</li>
+<li>Chọn ngày hết hạn; lưu token bằng chức năng Secret của Worker, ví dụ tên biến <code>GITHUB_TOKEN</code>. Token không dùng thay mật khẩu admin.</li>
+<li>Worker gọi GitHub Contents API từ phía máy chủ trong phạm vi tệp được cho phép. Khi sửa tệp đã có, đọc SHA hiện tại trước, gửi SHA cùng nội dung base64 UTF-8; xử lý 409/422, không ghi đè dữ liệu người khác.</li>
+<li>Sau khi GitHub trả kết quả thật, báo trạng thái commit; trang Pages có thể cần vài phút để cập nhật.</li>
+</ol>
+<p>Khi token hết hạn: tạo token mới ở GitHub → cập nhật Secret <code>GITHUB_TOKEN</code> của đúng Worker → triển khai → kiểm tra thao tác không phá dữ liệu → thu hồi token cũ. Không đăng ảnh token hay gửi qua chat. Nếu lộ token, thu hồi ngay; xóa tệp khỏi repo không đủ vì lịch sử commit vẫn giữ bản cũ.</p>
+<h3>Checklist bảo mật</h3>
+<ul>
+<li>Mỗi dự án một secret và database, quyền tối thiểu. Không nhúng mật khẩu, token, ID riêng tư vào frontend hay README.</li>
+<li>Chặn ghi chưa xác thực; xác thực đầu vào server, bind tham số SQL. Không dựng câu SQL từ trường do người dùng nhập.</li>
+<li>Xác minh Origin khi thao tác ghi từ trình duyệt; dùng HTTPS. CORS không thay cho xác thực.</li>
+<li>Không sử dụng cookie đăng nhập trong mẫu đơn giản; nếu triển khai phiên đăng nhập, cần Secure, HttpOnly, SameSite, CSRF, thời hạn và thu hồi phiên.</li>
+<li>Giới hạn tần suất theo nghiệp vụ. Không ghi thông tin xác thực trong log.</li>
+<li>Bản ghi công khai phải thực sự được phép công khai. Không đưa file nhạc, ảnh hoặc nội dung của bên khác lên khi chưa có quyền.</li>
+<li>Không dùng API ngân hàng không chính thức hoặc thu thập OTP/mật khẩu của người dùng.</li>
+</ul>
+<p>Nguồn: <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank" rel="noopener noreferrer">Fine-grained PAT</a> · <a href="https://docs.github.com/en/rest/repos/contents" target="_blank" rel="noopener noreferrer">REST Contents API</a> · <a href="https://developers.cloudflare.com/workers/configuration/secrets/" target="_blank" rel="noopener noreferrer">Cloudflare Secrets</a>.</p><div class="chapter-footer"><a class="secondary" href="#bai-3">← Bài trước</a><a class="primary" href="#bai-5">Bài tiếp theo →</a></div></article><article class="chapter" id="bai-5" data-chapter="5"><header class="chapter-heading"><div class="kicker">BÀI 05 / 05 <span>10–15 phút</span></div><h2>Rà soát và xử lý lỗi</h2><p>Đọc checklist trước khi công bố website. Làm từng bước và xác minh kết quả.</p></header><h3>Trước khi chia sẻ</h3>
+<ul>
+<li>Mở website ở điện thoại, máy tính, kiểm tra chữ Việt dài, không tràn ngang, nút dễ bấm.</li>
+<li>Kiểm tra các link thật, load dữ liệu, trạng thái rỗng, lỗi mạng và thử lại.</li>
+<li>Pages Actions báo deploy thành công; mở URL HTTPS thật thay vì chỉ kiểm code.</li>
+<li>Admin yêu cầu quyền ghi; sai token trả 401, không ghi D1. Dữ liệu sai trả 400; dữ liệu hợp lệ lưu được và trang công khai đọc được.</li>
+<li>D1 schema phải có trong database triển khai (local và remote là khác nhau).</li>
+<li>Kiểm tra biến môi trường, nhánh, tên Worker và binding ở đúng dự án.</li>
+</ul>
+<div class="table-scroll"><table><thead><tr><th>Hiện tượng</th><th>Kiểm tra</th></tr></thead><tbody><tr><td>Pages 404</td><td>Settings Pages, nhánh/thư mục, tên <code>index.html</code></td></tr><tr><td>CSS/JS không tải</td><td>Đường dẫn tương đối, tên tệp phân biệt hoa thường, console</td></tr><tr><td>HTTPS chưa sẵn sàng</td><td>Bản ghi xung đột, trạng thái chứng chỉ</td></tr><tr><td>Worker 401</td><td>Token đúng và chưa hết hạn; không công khai bí mật để debug</td></tr><tr><td>Worker 503</td><td>Binding <code>DB</code>, schema D1, hạn mức Free, nhật ký</td></tr><tr><td>GitHub API 403</td><td>Quyền repo, token hết hạn hoặc chính sách tổ chức</td></tr><tr><td>GitHub API 409/422</td><td>SHA tệp thay đổi, validation; đọc lại trước khi thử</td></tr><tr><td>Bản cũ vẫn hiện</td><td>Kiểm tra Actions, thời điểm deploy, cache/version asset</td></tr></tbody></table></div>
+<h3>Chạy test của BHH</h3>
+<div class="code-box"><div><span>Lệnh / ví dụ</span><button type="button" class="copy-command">Sao chép</button></div><pre><code>node --test worker.test.mjs</code></pre></div>
+<p>Test chạy trên Node.js với SQLite cục bộ; kiểm tra các HTTP Request/Response của Worker giả lập, token, dữ liệu, SQL và lỗi binding. Không gửi yêu cầu thật, không thay đổi GitHub hoặc Cloudflare. Sau khi tự triển khai, kiểm tra lại bằng tài khoản và dữ liệu thử của chính bạn.</p>
+<p>Nguồn: <a href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/troubleshooting-custom-domains-and-github-pages" target="_blank" rel="noopener noreferrer">Pages troubleshooting</a> · <a href="https://developers.cloudflare.com/workers/platform/limits/" target="_blank" rel="noopener noreferrer">Workers limits</a> · <a href="https://developers.cloudflare.com/d1/platform/pricing/" target="_blank" rel="noopener noreferrer">D1 pricing</a>.</p><div class="checklist" id="checklist"><h3>Checklist trước khi công bố <span id="check-count">0/6</span></h3><label><input type="checkbox" data-check="0"> Website HTTPS mở được và không tràn ngang</label><label><input type="checkbox" data-check="1"> CSS, JS, ảnh và đường dẫn đúng</label><label><input type="checkbox" data-check="2"> Worker /health trả ok</label><label><input type="checkbox" data-check="3"> Admin sai token không ghi được</label><label><input type="checkbox" data-check="4"> D1 lưu đúng thông báo mẫu</label><label><input type="checkbox" data-check="5"> Không chứa secret trong mã công khai</label><button type="button" id="reset-checks">Đặt lại checklist</button></div><div class="chapter-footer"><a class="secondary" href="#bai-4">← Bài trước</a><a class="primary" href="#bai-1">Về bài đầu ↑</a></div></article></div></section></main><footer><div class="shell"><strong>BHH LABS</strong><span>Thiết kế bởi Bùi Hữu Hùng · Tài liệu cộng đồng</span><a href="https://bhh.io.vn/">bhh.io.vn ↗</a></div></footer><p id="toast" role="status" aria-live="polite" hidden></p></body></html>

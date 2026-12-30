@@ -2,7 +2,7 @@
 
 ## Chuẩn bị
 
-Tạo tài khoản GitHub. Chọn một repo công khai mới, ví dụ `my-web-demo`. Đặt tên tệp chính là `index.html`. Tách CSS, JavaScript và dữ liệu JSON thành tệp riêng để dễ sửa. Ví dụ hoàn chỉnh nằm ở [index.html](index.html), style.css, app.js và message.json.
+Tạo tài khoản GitHub. Chọn một repo công khai mới, ví dụ `my-web-demo`. Đặt tên tệp chính là `index.html`. Tách CSS, JavaScript và dữ liệu JSON thành tệp riêng để dễ sửa. Ví dụ hoàn chỉnh nằm ở [demo.html](demo.html) (đổi tên thành index.html trong dự án riêng), style.css, app.js và message.json.
 
 ## Tạo và kiểm tra
 

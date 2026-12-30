@@ -31,7 +31,7 @@ Người xem ── HTTPS ── GitHub Pages (HTML/CSS/JS)
 
 ## Tự thử
 
-**Website tĩnh:** các tệp [index.html](index.html) có HTML, CSS, JS và JSON tách riêng. Chạy từ thư mục gốc bằng `python -m http.server 8000`, mở `http://localhost:8000/`.
+**Website tĩnh:** mở [demo.html](demo.html) cùng style.css, app.js và message.json; nếu dùng bộ mẫu này cho website riêng, đổi demo.html thành index.html. Chạy từ thư mục gốc bằng `python -m http.server 8000`, mở `http://localhost:8000/` để đọc hướng dẫn hoặc `http://localhost:8000/demo.html` để thử website mẫu.
 
 **API và admin:** [worker.mjs](worker.mjs) có Worker JavaScript và schema D1 mẫu. Mở [hướng dẫn Worker](03-worker-d1-admin.md) để triển khai thử. Admin ở `/admin`, đọc nội dung công khai qua `/api/message`; ghi chỉ bằng secret. Đặt secret của chính bạn trong Cloudflare, không có mật khẩu mặc định.
 
