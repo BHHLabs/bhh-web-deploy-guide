@@ -1,70 +1,74 @@
-# 06 · Tạo website không cần GitHub
+# 06 · Tạo website trực tiếp trên Cloudflare, kết nối admin
 
-Tải trực tiếp bằng Cloudflare Pages Direct Upload. [Mở bài tương tác](https://bhhlabs.github.io/bhh-web-deploy-guide/#bai-6).
+[Mở bài tương tác](https://bhhlabs.github.io/bhh-web-deploy-guide/#bai-6) · [Tải ZIP web mẫu](cloudflare-web-demo.zip)
 
-## 1. Chuẩn bị website trên máy
+<div class="cf-callout"><strong>Bắt đầu nhanh, không cần GitHub:</strong> tải <a href="./cloudflare-web-demo.zip" download>cloudflare-web-demo.zip</a>. Đây là ZIP có sẵn bốn tệp ở gốc, có thể chọn upload ngay. Khi muốn admin quản lý, thực hiện tiếp phần kết nối Worker và D1 ở dưới. Không có token mẫu hoặc dữ liệu riêng trong ZIP.</div>
+<div class="cf-flow" aria-label="Quy trình triển khai"><div><b>01 · MÁY TÍNH</b><span>HTML · CSS · JS · JSON</span></div><div><b>02 · CLOUDFLARE PAGES</b><span>Upload ZIP → website HTTPS</span></div><div><b>03 · WORKER + D1</b><span>API đọc · Admin ghi có quyền</span></div></div>
+<h3>1. Chuẩn bị website dưới dạng thư mục hoặc ZIP (Windows)</h3>
+<ol><li>Tải ZIP mẫu phía trên, hoặc tạo thư mục <code>my-web</code> trên Desktop. Trong File Explorer bật <strong>View → Show → File name extensions</strong> để thấy đuôi thật. Tệp phải là <code>index.html</code>, không phải <code>index.html.txt</code>.</li><li>Nếu tự viết, dùng Notepad/VS Code, lưu UTF-8. Đặt tài nguyên đúng thư mục, dùng đường dẫn tương đối như <code>./style.css</code>, <code>./app.js</code>; giữ nguyên phân biệt chữ hoa/chữ thường.</li><li>Giải nén ZIP để sửa. Mở thư mục chứa index.html. Nếu dùng dữ liệu JSON/fetch, mở Terminal tại thư mục đó và chạy lệnh bên dưới (cần Python đã cài). Web chỉ HTML/CSS/JS không fetch có thể mở index.html trực tiếp.</li><li>Kiểm nút Tải lại và thông báo mẫu. Khi hoàn tất, chọn các tệp bên trong thư mục rồi nén ZIP, hoặc kéo thả cả thư mục HTML vào Cloudflare. Mở ZIP để kiểm tra: <code>index.html</code> phải xuất hiện ngay ở cấp gốc.</li></ol>
+<div class="code-box"><div><span>Terminal · kiểm thử trên máy</span><button type="button" class="copy-command">Sao chép</button></div><pre><code>python -m http.server 8000</code></pre></div>
+<p>Mở <code>http://localhost:8000/</code> trên chính máy chạy lệnh; Ctrl+C để dừng.</p>
+<div class="code-box"><div><span>Cấu trúc ZIP đúng</span><button type="button" class="copy-command">Sao chép</button></div><pre><code>cloudflare-web-demo.zip
+├── index.html
+├── style.css
+├── app.js
+└── message.json</code></pre></div>
+<p>Không upload cả thư mục nguồn React/Vue chưa build: dùng thư mục kết quả build như <code>dist/</code> (tên tùy dự án). Không upload <code>.env</code>, token, database cục bộ, <code>node_modules</code> hoặc tài liệu nội bộ.</p>
 
-Tạo thư mục <code>my-web</code>, mở Notepad hoặc VS Code, lưu mẫu dưới đây dưới dạng UTF-8 với tên <code>index.html</code> (Notepad: chọn All files khi lưu, tránh đuôi .txt). Mở bằng trình duyệt, bấm nút; phải thấy “Website chạy tốt!”. Với dự án nhiều tệp, tải <a href="./demo.html" download>demo.html</a> (đổi tên thành index.html), <a href="./style.css" download>style.css</a>, <a href="./app.js" download>app.js</a>, <a href="./message.json" download>message.json</a> và giữ đường dẫn tương đối. Với fetch/JSON có thể chạy local bằng <code>python -m http.server 8000</code>, mở <code>http://localhost:8000/</code>, Ctrl+C để dừng. Mẫu một tệp không cần Python.
+<h3>2. Tạo dự án Cloudflare Pages lần đầu</h3>
+<p><a class="primary" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Mở Cloudflare Dashboard ↗</a> <a class="secondary" href="./cloudflare-web-demo.zip" download>Tải ZIP web mẫu ↓</a></p>
+<div class="cf-steps">
+<div><span class="cf-num">1</span><div><b>Đăng nhập và chọn tài khoản</b><p>Vào Dashboard. Chọn account sở hữu dự án, không phải chọn ngay tên miền. Chưa cần mua domain, không cần API token GitHub.</p></div></div>
+<div><span class="cf-num">2</span><div><b>Workers &amp; Pages → Create application</b><p>Ở menu Developer Platform, mở Workers &amp; Pages. Bấm Create application. Nếu thấy phần Worker trước, tìm liên kết Pages ở cuối (Get started hoặc Continue to Pages). Nhãn phụ thuộc giao diện.</p></div></div>
+<div><span class="cf-num">3</span><div><b>Pages → Drag and drop your files</b><p>Chọn upload trực tiếp, không chọn Import Git repository. Đây là dự án Pages Direct Upload.</p></div></div>
+<div><span class="cf-num">4</span><div><b>Nhập Project name</b><p>Ví dụ <code>my-web-demo</code> (chọn tên chưa sử dụng). Tên này tạo hostname .pages.dev; dùng tên thực do Cloudflare cấp, không mặc định giả định URL.</p></div></div>
+<div><span class="cf-num">5</span><div><b>Chọn tệp hoặc kéo thả ZIP</b><p>Tải <code>cloudflare-web-demo.zip</code> hoặc thư mục đã chuẩn bị. Đợi danh sách tệp tải xong; kiểm index.html ở gốc. Bấm Deploy site / Save and Deploy.</p></div></div>
+<div><span class="cf-num">6</span><div><b>Kiểm tra kết quả Production</b><p>Trong Deployments, đợi trạng thái thành công. Bấm Visit site hoặc URL production Cloudflare hiển thị, thường là <code>https://my-web-demo.pages.dev/</code>. Mở cửa sổ ẩn danh và điện thoại; thử nút Tải lại, CSS và JSON. Nếu 404 hoặc lỗi, xem bảng bên dưới.</p></div></div>
+</div>
+<p class="cf-note">Đây là mô tả các điều khiển theo tài liệu chính thức, không phải ảnh chụp tài khoản của người đọc. Không cần gói trả phí để thử trong giới hạn Free; tên miền mua riêng có chi phí.</p>
 
-```html
-<!doctype html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Website đầu tiên</title>
-<style>
-body {font:1rem system-ui; margin:24px; color:#153c35;}
-button {font:inherit; padding:12px;}
-</style>
-</head>
-<body>
-<h1>Xin chào!</h1>
-<button id="hello">Bấm thử</button>
-<p id="msg" aria-live="polite"></p>
-<script>
-document.querySelector('#hello').onclick = () => {
-  document.querySelector('#msg').textContent = 'Website chạy tốt!';
-};
-</script>
-</body>
-</html>
-```
+<h3>3. Cập nhật web mà không đổi địa chỉ</h3>
+<ol><li>Mở bản trên máy (không chỉnh trực tiếp file đã được CDN phục vụ), sửa mã hoặc JSON. Lưu một ZIP dự phòng của phiên bản cũ, ví dụ <code>web-v1.zip</code>.</li><li>Vào Workers &amp; Pages → chọn đúng dự án hiện có → Deployments → <strong>Create a new deployment</strong>. Không tạo project mới nếu muốn giữ link.</li><li>Chọn <strong>Preview</strong> nếu muốn test phiên bản trước; chọn tên nhánh thử nghiệm nếu được yêu cầu. Upload toàn bộ phiên bản mới, đợi deploy, thử URL preview. Preview mặc định có thể public, không đưa dữ liệu bí mật vào đó.</li><li>Sau khi thử, tạo deployment nữa và chọn <strong>Production</strong>. Upload cùng ZIP đã xác nhận. URL chính và custom domain không đổi. Kiểm thông báo, CSS, phiên bản và các link.</li><li>Nếu bị lỗi sau phát hành: Deployments → All deployments → dấu ba chấm ở bản production thành công còn lưu → Rollback to this deployment. Xác nhận trước khi rollback. Bản sao ZIP vẫn cần vì deployment cũ có thể hết hạn theo chính sách Cloudflare.</li></ol>
+<p>Direct Upload không chuyển trực tiếp sang Git integration. Muốn đổi cách triển khai lâu dài, tạo dự án mới và lên kế hoạch chuyển domain; không xóa dự án cũ khi site mới chưa hoạt động.</p>
 
+<h3>4. Gắn tên miền riêng (không cần VPS)</h3>
+<p>Nếu website mới có địa chỉ cấp sẵn <code>.pages.dev</code>, có thể tiếp tục dùng miễn phí. Nếu đã có tên miền, ưu tiên <strong>tên miền phụ chưa sử dụng</strong> để không ảnh hưởng website cũ.</p>
+<ol><li>Tại đúng Pages project, mở <strong>Custom domains → Set up a custom domain</strong>. Nhập tên miền phụ bạn sở hữu, ví dụ <code>web.example.com</code> (thay bằng domain thật).</li><li>Nếu domain đang quản lý trên Cloudflare cùng account: Dashboard hướng dẫn thêm/xác nhận bản ghi CNAME. Xem giá trị trước khi lưu. Nếu DNS ở nơi khác, mở quản trị DNS của nhà cung cấp đó sau khi gắn domain trong Pages, thêm CNAME tên <code>web</code> đích <code>my-web-demo.pages.dev</code> (dùng hostname Pages thật, không có https hoặc đường dẫn).</li><li>Đối với tên miền gốc (apex) như <code>example.com</code>, zone phải ở Cloudflare, nameserver đã trỏ Cloudflare. Kiểm website hiện tại và email trước khi thay DNS. Không xóa bản ghi A, MX, TXT hay CNAME của dịch vụ đang hoạt động khi chưa biết tác dụng.</li><li>Chờ Custom domains báo Active và chứng chỉ HTTPS hợp lệ. Thử <code>https://web.example.com/</code> (thay tên thật). Không bật Flexible để sửa chứng chỉ; kiểm DNS/CNAME/CAA và theo dõi trạng thái chứng chỉ.</li></ol>
+<div class="table-scroll"><table><thead><tr><th>Ví dụ</th><th>Giá trị cần thay</th></tr></thead><tbody><tr><td>Type</td><td>CNAME</td></tr><tr><td>Name</td><td>web</td></tr><tr><td>Target</td><td>hostname .pages.dev thật</td></tr><tr><td>TTL / proxy</td><td>Theo hướng dẫn Pages của dashboard</td></tr></tbody></table></div>
 
-## 2. Tải thẳng lên Cloudflare
+<h3>5. Tạo admin riêng và database D1 (không GitHub)</h3>
+<p>Pages phục vụ HTML/CSS/JS tĩnh. Để chỉnh thông báo trên máy khác và mọi người cùng thấy, dùng Worker để xác thực và xử lý, D1 lưu dữ liệu. Mẫu này quản trị <strong>một thông báo công khai</strong>, không phải hệ thống thanh toán hoặc tài khoản hoàn chỉnh.</p>
+<div class="cf-flow"><div><b>WEBSITE PAGES</b><span>GET /api/message đọc dữ liệu</span></div><div><b>WORKER ADMIN</b><span>/admin · PUT có token</span></div><div><b>D1</b><span>settings · key, value</span></div></div>
+<div class="cf-steps">
+<div><span class="cf-num">1</span><div><b>Tạo Worker</b><p>Workers &amp; Pages → Create application → chọn Worker, mẫu Hello World nếu có → đặt tên riêng, ví dụ <code>my-web-admin</code> → Deploy. Không kết nối Git. Mở Worker mới và ghi lại URL HTTPS <code>…workers.dev</code> mà Dashboard cấp.</p></div></div>
+<div><span class="cf-num">2</span><div><b>Đưa mã Worker mẫu vào trình sửa</b><p>Tải <a href="./worker.mjs" download>worker.mjs</a>, mở bằng trình soạn thảo, sao chép nội dung. Vào Worker → Edit code, thay nội dung mẫu Hello World của Worker mới (không thay Worker dự án khác). Save/Deploy. Mở <code>URL_WORKER/health</code>: phải thấy <code>{"ok":true}</code>.</p></div></div>
+<div><span class="cf-num">3</span><div><b>Tạo D1</b><p>Dashboard → Storage &amp; databases → D1 SQL Database → Create database. Đặt tên mới ví dụ <code>my-web-db</code>. Mở database → Console → chạy SQL bên dưới. Script chỉ tạo bảng/giá trị mẫu nếu chưa có.</p></div></div>
+<div><span class="cf-num">4</span><div><b>Gắn database vào Worker</b><p>Quay lại đúng Worker. Mở Bindings → Add binding → D1 database. Variable name: <code>DB</code> (đúng chữ hoa). Chọn database mới vừa tạo, lưu/Deploy. Mở <code>URL_WORKER/api/message</code> để kiểm JSON. Nếu 503, kiểm binding và SQL.</p></div></div>
+<div><span class="cf-num">5</span><div><b>Đặt Secret ADMIN_TOKEN</b><p>Worker → Settings → Variables and Secrets → Add. Type chọn Secret, tên <code>ADMIN_TOKEN</code> (đúng chữ hoa). Tự sinh 32 ký tự ngẫu nhiên mạnh trở lên, ví dụ bằng trình quản lý mật khẩu; chỉ lưu ở trình quản lý và Cloudflare Secret. Save/Deploy. Không dán secret vào mã nguồn, Pages, chat hoặc ảnh hướng dẫn.</p></div></div>
+<div><span class="cf-num">6</span><div><b>Thử trang admin</b><p>Mở <code>URL_WORKER/admin</code>. Nhập thông báo kiểm thử và token của dự án rồi bấm Lưu thông báo. Kết quả “Đã lưu.”; tải lại <code>URL_WORKER/api/message</code>, kiểm dữ liệu mới. Mẫu này không lưu token ở LocalStorage; token sai hoặc thiếu trả 401, không ghi D1.</p></div></div>
+</div>
+<div class="code-box"><div><span>SQL · chạy trong D1 Console</span><button type="button" class="copy-command">Sao chép</button></div><pre><code>CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL CHECK (length(value) BETWEEN 1 AND 300)
+);
+INSERT OR IGNORE INTO settings (key, value)
+VALUES ('message', 'Xin chào từ BHH Worker!');</code></pre></div>
 
-<ol><li>Mở <a href="https://dash.cloudflare.com/">Cloudflare Dashboard</a> và đăng nhập, chọn account đúng. Không cần repo hoặc token GitHub.</li><li>Vào <strong>Workers &amp; Pages → Create application</strong>. Chọn liên kết chuyển tới <strong>Pages</strong> (Get started / Continue to Pages), tiếp theo chọn <strong>Drag and drop your files</strong>; không chọn kết nối Git. Nhãn có thể khác theo phiên bản giao diện.</li><li>Đặt tên project, ví dụ <code>my-web-demo</code>. Kéo thả thư mục hoặc ZIP hoàn chỉnh. <code>index.html</code> phải ở cấp gốc, không nằm trong thư mục lồng thêm. Nếu dùng framework, build trước và tải kết quả như <code>dist/</code>; không tải mã nguồn, thư mục node_modules hay tệp .env.</li><li>Chọn <strong>Deploy site / Save and Deploy</strong>, chờ thành công, mở URL thật Cloudflare cấp (thường <code>https://my-web-demo.pages.dev/</code>, có thể kèm hậu tố khi trùng tên).</li><li>Thử nút bấm, ảnh, CSS/JS và HTTPS trên điện thoại và máy tính. Không công bố token, secret hay dữ liệu riêng.</li></ol>
+<h3>6. Liên kết website với admin và API</h3>
+<p>Nhập địa chỉ Worker thật (gốc HTTPS, không có <code>/admin</code> hoặc đường dẫn). Công cụ dưới đây chỉ ghép URL và mã cấu hình trên trình duyệt của bạn; không gửi URL, không lưu lại, không tự truy cập Worker.</p>
+<p>Ở trang tương tác, điền URL Worker gốc để sinh cấu hình và liên kết. Hoặc tự thay trong app.js bằng URL HTTPS thật:</p>
+<pre><code>const WORKER_BASE = "https://my-web-admin.ten-cua-ban.workers.dev";
+const SHOW_ADMIN_LINK = false;</code></pre>
+<p>URL kiểm tra: WORKER_BASE + /health; API: WORKER_BASE + /api/message; admin: WORKER_BASE + /admin. Thay hostname ví dụ bằng hostname thật. Tuyệt đối không thêm token vào app.js.</p>
+<ol><li>Giải nén <a href="./cloudflare-web-demo.zip" download>ZIP mẫu</a>. Mở <code>app.js</code> bằng Notepad/VS Code. Tìm đúng hai dòng <code>const WORKER_BASE = "";</code> và <code>const SHOW_ADMIN_LINK = false;</code> ở đầu file. Sao chép đoạn cấu hình vừa tạo vào thay hai dòng này.</li><li>Giữ nguyên phần fetch và HTML còn lại. Website gọi <code>GET /api/message</code> (đọc công khai), không nhúng token. Nếu bật tùy chọn hiện admin, link mở <code>/admin</code> ở tab mới. Nếu tắt, link không hiện; vẫn có thể vào URL admin trực tiếp.</li><li>Nén lại bốn tệp ở gốc rồi upload vào dự án Pages cũ ở Production theo mục 3. Mở website chính, bấm Tải lại; phải thấy dữ liệu Worker thay vì JSON tĩnh.</li><li>Kiểm nghiệm thực tế: mở URL admin, lưu thông báo thử; quay lại website bấm reload. Nếu thông báo đổi đúng, liên kết thành công. Đổi token thử sai trong admin, chắc chắn nội dung không thay đổi. Không gửi token qua frontend hoặc dùng link ẩn làm cơ chế bảo mật.</li></ol>
+<p><strong>Quyền riêng tư:</strong> tên đường dẫn <code>/admin</code> không bí mật. Việc ẩn nút admin không bảo vệ quyền ghi. Nếu muốn cả trang quản trị không ai ngoài chủ web mở được, cấu hình Cloudflare Access phù hợp và bảo vệ toàn bộ hostname quản trị/đường dẫn thay thế. Giữ API GET công khai nếu website công khai cần đọc; không vô tình khóa API hoặc để đường dẫn khác bỏ qua chính sách. Mẫu Worker tự xác thực PUT phía server; cần nâng cấp quyền, chống spam, sao lưu, nhật ký và kiểm lỗi khi dùng sản xuất.</p>
 
+<h3>7. Xử lý lỗi và kiểm tra bàn giao</h3>
+<div class="table-scroll"><table><thead><tr><th>Lỗi</th><th>Cách tìm và xử lý</th></tr></thead><tbody><tr><td>404 trang chủ</td><td>Kiểm index.html ở gốc ZIP; tên không có .txt; đúng Production.</td></tr><tr><td>Ảnh/CSS/JS lỗi</td><td>Mở F12 → Network, đọc request 404; sửa tên tệp hoặc đường dẫn. Kiểm upload đủ asset.</td></tr><tr><td>Trang vẫn cũ</td><td>Deployments: xác nhận Production mới. Tải lại Ctrl+F5; tăng phiên bản asset khi cần.</td></tr><tr><td>522/HTTPS lỗi</td><td>Gắn Custom Domains trong Pages trước khi CNAME; kiểm đúng hostname, DNS/CAA và chứng chỉ Active.</td></tr><tr><td>/health lỗi</td><td>Kiểm URL Worker thật, Deploy thành công, đúng mã mới.</td></tr><tr><td>/api/message 503</td><td>Kiểm binding DB, database đúng, bảng settings và dòng message đã có.</td></tr><tr><td>Admin 401</td><td>Secret thiếu/sai; cập nhật ADMIN_TOKEN của đúng Worker, không công khai giá trị.</td></tr><tr><td>Admin 403</td><td>Ghi từ origin khác; mở /admin trực tiếp trên chính Worker. Không bật CORS ghi rộng.</td></tr><tr><td>Website không đọc API</td><td>Kiểm WORKER_BASE gốc HTTPS, GET JSON hợp lệ, CORS GET; tab Network và Console. Không đưa token vào JS.</td></tr><tr><td>Phát hành nhầm</td><td>Rollback production thành công còn lưu; giữ ZIP dự phòng, kiểm tra lại URL chính.</td></tr></tbody></table></div>
+<ul><li>Website Pages, Worker /health, GET API và trang admin đều có HTTPS.</li><li>GET đọc được; PUT thiếu/sai token thất bại; token đúng lưu mẫu thành công.</li><li>Website đọc được dữ liệu mới sau reload; cấu hình không chứa secret.</li><li>Kiểm mobile, desktop, quyền truy cập và bản ZIP dự phòng.</li></ul>
+<p>Giới hạn Direct Upload kéo thả: 1.000 file, tối đa 25 MiB/file; Pages Free với Wrangler tối đa 20.000 file theo tài liệu kiểm tra ngày 31/12/2026. Kiểm <a href="https://developers.cloudflare.com/pages/platform/limits/">hạn mức hiện hành</a> trước khi dùng nhiều tài nguyên. Không bật gói trả phí tự động.</p>
 
-## 3. Cập nhật website, giữ nguyên link
-
-Giữ bản sao mã nguồn local. Sửa và kiểm tra, đóng gói lại toàn bộ bản phát hành. Vào đúng project cũ → <strong>Create a new deployment</strong> → Preview để thử hoặc Production để xuất bản chính thức → upload lại. Xác nhận URL chính đổi nội dung. Nếu gặp lỗi, dùng <a href="https://developers.cloudflare.com/pages/configuration/rollbacks/">Rollback</a> về bản production còn lưu và giữ ZIP dự phòng. Dự án Direct Upload không thể đổi trực tiếp sang Git integration về sau; nếu muốn Git thì tạo dự án mới.
-
-
-## 4. Tên miền riêng và HTTPS
-
-<ol><li>Chưa mua domain? Dùng URL <code>.pages.dev</code> được cấp.</li><li>Trong project Pages, chọn <strong>Custom domains → Set up a custom domain</strong>, nhập domain sở hữu như <code>web.example.com</code>.</li><li>DNS trên Cloudflare: xác nhận CNAME do Dashboard tạo. DNS ở nhà cung cấp khác: tạo CNAME hostname phụ trỏ đúng <code>&lt;tên-project&gt;.pages.dev</code>, không có đường dẫn hay https://.</li><li>Với tên miền gốc như example.com, thêm zone vào cùng account Cloudflare và cấu hình nameserver Cloudflare. Không sửa MX/TXT hoặc domain đang chạy khi chưa có kế hoạch.</li><li>Gắn domain trong Pages trước khi tạo CNAME thủ công, tránh 522. Chờ xác minh và chứng chỉ rồi kiểm URL HTTPS. Không tự bật SSL Flexible.</li></ol>
-
-
-## 5. Lỗi thường gặp, hạn mức miễn phí
-
-<div class="table-scroll"><table><thead><tr><th>Lỗi</th><th>Kiểm tra</th></tr></thead><tbody><tr><td>404 trang chủ</td><td>index.html ở gốc bộ upload</td></tr><tr><td>Ảnh/CSS/JS mất</td><td>Đủ tệp, tên chữ hoa/thường, đường dẫn tương đối</td></tr><tr><td>Trang cũ hiện</td><td>Production hay Preview, tải lại không cache</td></tr><tr><td>522 hoặc HTTPS lỗi</td><td>Custom domains, DNS, chứng chỉ</td></tr></tbody></table></div><p>Theo tài liệu ngày 31/12/2026: kéo-thả giới hạn 1.000 tệp, mỗi tệp tối đa 25 MiB. Pages Free giới hạn 20.000 tệp nếu dùng Wrangler (thư mục không phải ZIP). Kiểm tra <a href="https://developers.cloudflare.com/pages/platform/limits/">hạn mức chính thức</a>; không tự bật gói trả phí. Tên miền tự mua có thể tốn phí.</p>
-
-
-## 6. Có admin, API, database thì sao?
-
-Website tĩnh không tự có tài khoản, SQL hay ghi dữ liệu dùng chung. Tạo Worker + D1 trực tiếp trong Dashboard theo <a href="#bai-3">bài 03</a>, không cần GitHub nếu dùng D1; bỏ qua phần GitHub PAT của bài 04. Secret phải đặt ở backend. Pages không chạy PHP/MySQL như VPS; kéo-thả không biên dịch Pages Functions trong thư mục functions.
-
-
-## 7. Public hay Private?
-
-<p><strong>GitHub Free:</strong> Pages cần repo public. Các gói Pro/Team/Enterprise hỗ trợ nguồn repo private nhưng site đã phát hành public theo mặc định; quyền truy cập site là thiết lập riêng. Đổi public thành private trên Free sẽ tự ngừng Pages; lên kế hoạch gỡ hoặc cập nhật DNS custom domain trước khi đổi để tránh domain takeover.</p><p><strong>Direct Upload:</strong> giữ mã nguồn trên máy/kho riêng, nhưng HTML/CSS/JS đã phát hành công khai mặc định, có thể được đọc qua trình duyệt. Không nhúng secret, token hoặc backend nhạy cảm.</p><p>Muốn chỉ nhóm người vào được, cấu hình Cloudflare Access, bảo vệ mọi URL production .pages.dev, custom domain và preview; thử bằng cửa sổ chưa đăng nhập. Bật Access cho preview không tự bảo vệ production. Workers Static Assets có Access cấp Worker có thể bảo vệ mọi domain/preview. Xem <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility">GitHub visibility</a>, <a href="https://developers.cloudflare.com/pages/configuration/preview-deployments/">Preview Access</a>, <a href="https://developers.cloudflare.com/pages/platform/known-issues/">Pages production Access</a>, <a href="https://developers.cloudflare.com/workers/configuration/cloudflare-access/">Workers Access</a>.</p>
-
-
-## Phương án CLI mới: Workers Static Assets
-
-Tài liệu Cloudflare tháng 11/2026 khuyến nghị Workers Static Assets cho website mới. Pages Direct Upload vẫn dùng được và dễ thao tác kéo-thả. Nếu dùng Node.js, tạo dự án từ máy bằng <code>npm create cloudflare@latest -- my-static-site</code>, chọn mẫu website tĩnh, không kết nối repo; đặt HTML vào thư mục asset được cấu hình rồi chạy <code>npx wrangler deploy</code> từ thư mục dự án. Kiểm tra URL .workers.dev và cấu hình <a href="https://developers.cloudflare.com/workers/configuration/routing/custom-domains/">custom domain Worker</a> nếu cần.
-
-Nguồn: [Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) · [Custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/) · [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/get-started/).
-
+<h3>8. Public / Private và lựa chọn triển khai</h3>
+<p><strong>GitHub Free:</strong> Pages cần repo public; gói đủ điều kiện có thể dùng repo private nhưng web có thể vẫn public. Đổi public thành private trên Free có thể làm website ngừng, cần lên kế hoạch DNS trước khi đổi.</p><p><strong>Cloudflare Direct Upload:</strong> mã nguồn giữ riêng trên máy, nhưng tài nguyên HTML/CSS/JS đã phát hành công khai có thể xem từ trình duyệt. Muốn site riêng tư, cấu hình Cloudflare Access cho production, custom domain và preview, kiểm trong cửa sổ chưa đăng nhập. Chỉ bật Access cho preview chưa bảo vệ production.</p>
+<p>Cloudflare khuyến nghị Workers Static Assets cho website mới; Pages Direct Upload vẫn phù hợp với hướng dẫn kéo-thả này. Nếu dùng CLI, đọc <a href="https://developers.cloudflare.com/workers/static-assets/get-started/">Workers Static Assets</a>. Không dùng Pages như hosting PHP/MySQL; Worker/D1 là một kiến trúc khác.</p>
+<p>Nguồn kiểm tra: <a href="https://developers.cloudflare.com/pages/get-started/direct-upload/">Direct Upload</a> · <a href="https://developers.cloudflare.com/pages/configuration/custom-domains/">Domain Pages</a> · <a href="https://developers.cloudflare.com/pages/configuration/rollbacks/">Rollback</a> · <a href="https://developers.cloudflare.com/workers/get-started/dashboard/">Worker Dashboard</a> · <a href="https://developers.cloudflare.com/d1/get-started/">D1</a> · <a href="https://developers.cloudflare.com/workers/configuration/secrets/">Secrets</a> · <a href="https://developers.cloudflare.com/pages/platform/known-issues/">Pages Access production</a> · <a href="https://developers.cloudflare.com/workers/configuration/cloudflare-access/">Workers Access</a>.</p>
