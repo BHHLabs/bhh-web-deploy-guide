@@ -1,0 +1,12 @@
+{
+  "name": "my-web-admin",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-31",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "my-web-db",
+      "database_id": "REPLACE_WITH_YOUR_DATABASE_ID"
+    }
+  ]
+}
